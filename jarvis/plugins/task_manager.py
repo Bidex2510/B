@@ -28,6 +28,8 @@ class TaskManagerPlugin(PluginBase):
         return any(re.search(t, text, re.IGNORECASE) for t in self.TRIGGERS)
 
     def handle(self, text):
+        # The dashboard, chat, and CLI share this file, so pick up their changes.
+        self.tasks = self._load()
         lower = text.lower()
 
         if re.search(r"\b(add|create|new|remember|need to)\b", lower):
@@ -113,5 +115,8 @@ class TaskManagerPlugin(PluginBase):
         return []
 
     def _save(self):
-        with open(DATA_FILE, "w") as f:
+        # Write then swap, so another process never reads a half-written file.
+        tmp_file = f"{DATA_FILE}.{os.getpid()}.tmp"
+        with open(tmp_file, "w") as f:
             json.dump(self.tasks, f, indent=2)
+        os.replace(tmp_file, DATA_FILE)
