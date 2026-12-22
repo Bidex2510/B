@@ -8,7 +8,7 @@ A Python-powered personal assistant inspired by Iron Man's Jarvis. Features a we
 # Install dependencies
 pip install -r requirements.txt
 
-# Copy and configure your API keys
+# Copy, then set JARVIS_PASSWORD (required) and any API keys
 cp .env.example .env
 
 # Start the web server
@@ -19,6 +19,8 @@ python -m jarvis
 ```
 
 Open **http://localhost:8000** for the web dashboard, or **http://localhost:8000/docs** for the full API documentation.
+
+Your browser will ask you to log in: enter any username and your `JARVIS_PASSWORD`. Scripts can use `curl -u me:YOUR_PASSWORD ...`. Only `/api/health` is open without a login. When Jarvis is reachable from the internet, always use its `https://` address so the password is encrypted.
 
 ## Features
 
@@ -106,6 +108,7 @@ GET  /api/health
 jarvis/
   api/
     server.py              # FastAPI web server
+    auth.py                # Password login
     routes/
       ai.py                # Claude AI chat
       weather.py           # Weather API
@@ -162,20 +165,20 @@ docker compose up --build
 1. Push this repo to GitHub
 2. Go to [render.com](https://render.com) and connect your repo
 3. Render auto-detects `render.yaml` and deploys
-4. Add your API keys in the Render dashboard under Environment
+4. Add `JARVIS_PASSWORD` and your API keys in the Render dashboard under Environment
 5. Get a free URL like `https://jarvis-ai.onrender.com`
 
 ### Option 5: Railway (free cloud hosting)
 1. Go to [railway.app](https://railway.app)
 2. Click "New Project" > "Deploy from GitHub"
 3. Select this repo — Railway auto-detects `railway.json`
-4. Add env vars in the Railway dashboard
+4. Add `JARVIS_PASSWORD` and other env vars in the Railway dashboard
 5. Get a public URL automatically
 
 ### Option 6: Heroku
 ```bash
 heroku create jarvis-ai
-heroku config:set ANTHROPIC_API_KEY=your_key_here
+heroku config:set JARVIS_PASSWORD=your_password_here ANTHROPIC_API_KEY=your_key_here
 git push heroku main
 ```
 
@@ -186,7 +189,7 @@ git push heroku main
 
 ## Setup API Keys
 
-All integrations work in **graceful degradation** mode — Jarvis runs without any API keys and enables features as you add them.
+All integrations work in **graceful degradation** mode — Jarvis needs only `JARVIS_PASSWORD` to run, and enables features as you add them.
 
 1. Copy `.env.example` to `.env`
 2. Add your API keys (all are free tier):
